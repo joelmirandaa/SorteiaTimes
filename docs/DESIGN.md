@@ -22,7 +22,7 @@ Arquivos de referência (pasta `docs/logo/`):
 - **Tipo de aplicação:** (X) Aplicativo — Android (APK) e iOS.
 - **Tecnologias utilizadas:** Flutter 3 + Dart 3, banco local SQLite (offline).
 - **Frameworks e bibliotecas:** Riverpod, Drift, go_router, `pdf` + `printing`, `excel` + `csv`, `share_plus`, `flutter_local_notifications`, `wakelock_plus`, `flutter_launcher_icons`, `flutter_native_splash`.
-- **Responsável pelo projeto:** Joel Miranda.
+- **Responsável pelo projeto:** Joel M. Miranda.
 
 Detalhes de funcionalidades: [PROJETO.md](PROJETO.md).
 
@@ -194,7 +194,7 @@ Fluxo: **Início → Revisar lista → Configurar sorteio → Pelada (Times · J
 **Página: Início (colar lista)**
 - **Objetivo:** receber a lista do WhatsApp.
 - **Título principal:** "Cola a lista da pelada".
-- **Seções:** logo pequena no topo; campo grande de texto; botão primário **Colar lista**; abaixo, **Peladas anteriores**.
+- **Seções:** logo pequena no topo; campo grande de texto; botão primário **Colar lista**; abaixo, **Peladas anteriores**; rodapé "Desenvolvido por Joel M. Miranda" (seção 15).
 - **Botões e ações:** Colar (área de transferência), Continuar, abrir pelada anterior.
 - **Estados vazios:** sem peladas anteriores → texto "Nenhuma pelada ainda".
 - **Estados de erro:** nenhum nome encontrado → "Não achei nomes numerados nessa lista".
@@ -261,7 +261,7 @@ Segue o `modelo.pdf`, com a **logo** e as **cores da marca** incorporadas.
 ├──────────────────────────────────────────────────────────────────────────────┤
 │ legenda: CA = cartão amarelo   CV = cartão vermelho                          │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│ DESENVOLVIDO POR JOEL MIRANDA      [ícone] SORTEIATIME • CONTROLE DA PELADA  │
+│ DESENVOLVIDO POR JOEL M. MIRANDA   [ícone] SORTEIATIME • CONTROLE DA PELADA  │
 └──────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -366,7 +366,7 @@ Bordas finas `#DCE3E8`, cabeçalho congelado.
 - **Alinhamento:** textos à esquerda; números (gols, cartões) centralizados.
 - **Largura do menu lateral:** não há menu lateral.
 - **Altura do cabeçalho:** 56 (barra superior) + 48 (abas).
-- **Altura do rodapé:** não há rodapé fixo; botões principais ficam numa barra inferior de 80 quando necessário.
+- **Altura do rodapé:** 32, só na tela inicial (crédito, ver seção 15). Nas demais telas, botões principais ficam numa barra inferior de 80 quando necessário.
 - **Organização das seções:** do mais usado na quadra (topo) ao menos usado (fim).
 - **Padrão de containers:** cards `surface` com padding 16 e espaço 12 entre eles.
 - **Regras de posicionamento:** ações principais ao alcance do polegar (metade inferior da tela).
@@ -462,7 +462,12 @@ Regras gerais: evitar rolagem horizontal; preservar proporção da logo; áreas 
 
 ## 15. RODAPÉ
 
-O app não tem rodapé. Vale para o **PDF** e a **planilha**:
+**No aplicativo**
+
+- Tela inicial e tela "Sobre": texto **"Desenvolvido por Joel M. Miranda"** centralizado no rodapé, Inter 12 `textSecondary` (`#9AA59D`), altura 32, respeitando a área segura inferior do celular.
+- Nas telas da pelada não há rodapé (o espaço fica para as ações da quadra).
+
+**No PDF e na planilha**
 
 - **Logo:** `icon.png` com 12 pt à direita.
 - **Informações institucionais:** à direita "SORTEIATIME • CONTROLE DA PELADA".
@@ -470,7 +475,7 @@ O app não tem rodapé. Vale para o **PDF** e a **planilha**:
 - **Contatos:** nenhum.
 - **Redes sociais:** nenhuma.
 - **Políticas:** nenhuma.
-- **Créditos:** à esquerda "DESENVOLVIDO POR JOEL MIRANDA".
+- **Créditos:** à esquerda "DESENVOLVIDO POR JOEL M. MIRANDA".
 - **Elementos adicionais:** linha 0,5 pt `#DCE3E8` acima; Inter Bold 7 pt `#687580`; número da página se houver mais de uma.
 
 ---

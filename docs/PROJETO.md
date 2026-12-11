@@ -89,11 +89,13 @@ Se faltar gente para completar os times, o app avisa e sugere ajustar a quantida
 
 ### 3.5 Cronômetro da partida
 
-- Definir o tempo da partida (ex.: **7 minutos**).
+- Definir o tempo da partida (padrão **7 minutos**; atalhos de 5, 7, 10, 12 e 15 e ajuste de 1 em 1 minuto, até 90). Só dá para trocar com o cronômetro parado.
 - Botões: **Iniciar**, **Pausar**, **Reiniciar**.
 - Quando o tempo acaba: **apito/alarme + vibração**, mesmo com a tela bloqueada (notificação).
 - Reiniciar a qualquer momento: fim do tempo, depois de um gol (regra "gol vira"), troca de times.
 - A tela fica ligada enquanto o cronômetro roda.
+- O tempo é calculado pelo relógio (hora de início + tempo corrido), então continua certo com o app em segundo plano.
+- O tempo restante fica sempre visível na barra superior da pelada; tocar nele abre a aba Jogo.
 
 ### 3.6 Ações rápidas no jogador (tudo explícito na lista)
 
@@ -302,7 +304,7 @@ Pagamento     jogadorId, pago, forma (pix/dinheiro), valor
 | 1    | Projeto Flutter, parser da lista com testes, tela de revisão de nomes (concluída) |
 | 2    | Sorteio (quantidade/tamanho, sobras, rodízio/time incompleto) (concluída) |
 | 3    | Craques ⭐ e cores dos times (concluída)                               |
-| 4    | Cronômetro com alarme e vibração                                      |
+| 4    | Cronômetro com alarme e vibração (concluída)                          |
 | 5    | Ações rápidas: gols, cartões, pagamentos (Pix/Dinheiro), presença e faltas |
 | 6    | Partidas, placar e estatísticas                                       |
 | 7    | Relatório PDF (modelo de design), planilha XLSX/CSV + compartilhar no WhatsApp |

@@ -40,4 +40,12 @@ void main() {
     roster().add('✅');
     expect(names(), ['Joel']);
   });
+
+  test('marca e desmarca craque', () {
+    roster().loadFromText('1. Joel\n2. Mike');
+    roster().toggleStar(1);
+    expect(container.read(rosterProvider).map((p) => p.isStar), [false, true]);
+    roster().toggleStar(1);
+    expect(container.read(rosterProvider).any((p) => p.isStar), isFalse);
+  });
 }

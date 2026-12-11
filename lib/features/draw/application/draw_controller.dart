@@ -9,7 +9,7 @@ final drawPlayersProvider = Provider<List<DrawPlayer>>((ref) {
   final roster = ref.watch(rosterProvider);
   return [
     for (var i = 0; i < roster.length; i++)
-      DrawPlayer(id: i, name: roster[i].name),
+      DrawPlayer(id: i, name: roster[i].name, isStar: roster[i].isStar),
   ];
 });
 
@@ -48,10 +48,13 @@ final drawSummaryProvider = Provider<DrawSummary>((ref) {
 class DrawResultController extends Notifier<DrawResult?> {
   final TeamDrawer _drawer = TeamDrawer();
 
-  // Mudou a lista, o sorteio anterior deixa de valer.
+  // Mudou a lista (nomes ou quantidade), o sorteio anterior deixa de valer.
+  // Marcar craque não apaga o sorteio: vale no próximo "Sortear de novo".
   @override
   DrawResult? build() {
-    ref.watch(drawPlayersProvider);
+    ref.watch(
+      rosterProvider.select((players) => players.map((p) => p.name).join('\n')),
+    );
     return null;
   }
 

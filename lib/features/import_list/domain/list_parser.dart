@@ -13,6 +13,7 @@ class ParsedPlayer {
     required this.name,
     required this.number,
     this.isDuplicate = false,
+    this.isStar = false,
   });
 
   /// Nome limpo, como deve aparecer no app.
@@ -24,11 +25,20 @@ class ParsedPlayer {
   /// `true` quando outro jogador da lista tem o mesmo nome.
   final bool isDuplicate;
 
-  ParsedPlayer copyWith({String? name, int? number, bool? isDuplicate}) {
+  /// Craque: no sorteio fica em time diferente dos outros craques.
+  final bool isStar;
+
+  ParsedPlayer copyWith({
+    String? name,
+    int? number,
+    bool? isDuplicate,
+    bool? isStar,
+  }) {
     return ParsedPlayer(
       name: name ?? this.name,
       number: number ?? this.number,
       isDuplicate: isDuplicate ?? this.isDuplicate,
+      isStar: isStar ?? this.isStar,
     );
   }
 
@@ -37,13 +47,15 @@ class ParsedPlayer {
       other is ParsedPlayer &&
       other.name == name &&
       other.number == number &&
-      other.isDuplicate == isDuplicate;
+      other.isDuplicate == isDuplicate &&
+      other.isStar == isStar;
 
   @override
-  int get hashCode => Object.hash(name, number, isDuplicate);
+  int get hashCode => Object.hash(name, number, isDuplicate, isStar);
 
   @override
-  String toString() => 'ParsedPlayer($number, $name, dup: $isDuplicate)';
+  String toString() =>
+      'ParsedPlayer($number, $name, dup: $isDuplicate, craque: $isStar)';
 }
 
 /// Resultado da leitura da lista.

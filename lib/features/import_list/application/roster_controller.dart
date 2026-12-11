@@ -43,6 +43,14 @@ class RosterController extends Notifier<List<ParsedPlayer>> {
     ]);
   }
 
+  /// Marca ou desmarca o jogador como craque.
+  void toggleStar(int index) {
+    if (index < 0 || index >= state.length) return;
+    final players = [...state];
+    players[index] = players[index].copyWith(isStar: !players[index].isStar);
+    state = players;
+  }
+
   void clear() => state = const [];
 }
 

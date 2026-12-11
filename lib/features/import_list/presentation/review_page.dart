@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../app/router.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_typography.dart';
 import '../application/roster_controller.dart';
@@ -112,11 +114,7 @@ class ReviewPage extends ConsumerWidget {
           child: FilledButton(
             onPressed: players.isEmpty
                 ? null
-                : () => ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('O sorteio chega na próxima fase'),
-                    ),
-                  ),
+                : () => context.push(AppRoutes.drawSetup),
             child: const Text('Configurar sorteio'),
           ),
         ),

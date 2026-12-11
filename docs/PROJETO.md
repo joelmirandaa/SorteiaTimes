@@ -115,6 +115,8 @@ Tocando no nome, abre um painel rápido (bottom sheet) com botões grandes:
 
 Toques curtos direto nos ícones da linha também funcionam (ex.: tocar no ⚽ soma um gol).
 
+Na aba **Jogadores** a lista vem separada por time (com o rodízio junto e, no fim, quem ficou fora do sorteio). Gol, cartão, pagamento e falta marcados na linha mostram um aviso com **Desfazer**; no painel rápido, os próprios botões desfazem (−1 gol, Tirar 1 amarelo/vermelho, Não pago, Sem marcação).
+
 ### 3.7 Partidas e placar dos times
 
 - Registrar cada partida: **Time A × Time B** e o placar.
@@ -305,7 +307,7 @@ Pagamento     jogadorId, pago, forma (pix/dinheiro), valor
 | 2    | Sorteio (quantidade/tamanho, sobras, rodízio/time incompleto) (concluída) |
 | 3    | Craques ⭐ e cores dos times (concluída)                               |
 | 4    | Cronômetro com alarme e vibração (concluída)                          |
-| 5    | Ações rápidas: gols, cartões, pagamentos (Pix/Dinheiro), presença e faltas |
+| 5    | Ações rápidas: gols, cartões, pagamentos (Pix/Dinheiro), presença e faltas (concluída) |
 | 6    | Partidas, placar e estatísticas                                       |
 | 7    | Relatório PDF (modelo de design), planilha XLSX/CSV + compartilhar no WhatsApp |
 | 8    | Histórico, polimento visual e geração do APK via GitHub Actions       |

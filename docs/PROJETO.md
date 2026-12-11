@@ -166,7 +166,7 @@ Botão **Finalizar** → **Exportar relatório**. O PDF traz:
   - Pendências de pagamento
 - Botão de **compartilhar** (WhatsApp ou qualquer app) e opção de **salvar** no celular.
 
-> O layout do PDF seguirá o modelo de design que será enviado depois (arquivo `docs/DESIGN_PDF.md`).
+> O layout do PDF e da planilha segue o guia de design ([DESIGN.md](DESIGN.md), seções 7.8 e 7.9), baseado em `docs/logo/modelo.pdf`.
 
 **Exportar planilha (Excel/XLSX)**
 
@@ -248,7 +248,9 @@ test/
 └── draw_test.dart
 docs/
 ├── PROJETO.md              # este documento
-└── DESIGN_PDF.md           # modelo do PDF (a enviar)
+├── DESIGN.md               # guia de design (app, PDF e planilha)
+├── COMMITS.md              # padrão de commits
+└── logo/                   # logo.png, icon.png, modelo.pdf
 ```
 
 ---
@@ -311,6 +313,6 @@ Pagamento     jogadorId, pago, forma (pix/dinheiro), valor
 
 ## 10. Pendências
 
-- [ ] Receber o **modelo de design do PDF** (`docs/DESIGN_PDF.md`).
-- [ ] Definir identidade visual do app (cores, logo).
+- [x] Receber o **modelo de design do PDF** (`docs/logo/modelo.pdf`, especificado em `docs/DESIGN.md`).
+- [x] Definir identidade visual do app (cores, logo) — ver `docs/DESIGN.md`.
 - [ ] Definir se o valor da pelada é fixo por pessoa ou dividido pelo total.

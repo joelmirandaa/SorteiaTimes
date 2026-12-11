@@ -9,11 +9,11 @@
 Nos grupos de pelada a lista de jogadores é montada no WhatsApp, normalmente assim:
 
 ```
-⚽ PELADA QUINTA 20H ⚽
+PELADA QUINTA 20H
 1. Joel
 2. Felipe
 3- Mike
-
+```
 
 O SorteiaTime recebe esse texto colado, **entende quem está na lista**, descarta o que não é jogador (título, vagas vazias, emojis) e devolve só os nomes, prontos para o sorteio. A partir daí, tudo acontece numa tela só: times, cores, cronômetro, gols, cartões e pagamentos — sem precisar ficar entrando em menus.
 
@@ -132,13 +132,13 @@ Botão **Finalizar** → **Exportar relatório**. O PDF traz:
 - **Data** e nome da pelada.
 - **Lista de jogadores:** time, gols, cartões, presença (quem não foi) e pagamento (Pix/Dinheiro/**Não pagou**).
 - **Destaques do dia:**
-  - 🏆 Time com mais vitórias / mais gols
-  - ⚽ Artilheiro (jogador com mais gols)
-  - 🟨🟥 Jogador com mais cartões
-  - 💰 Pendências de pagamento
+  - Time com mais vitórias / mais gols
+  - Artilheiro (jogador com mais gols)
+  - Jogador com mais cartões
+  - Pendências de pagamento
 - Botão de **compartilhar** (WhatsApp ou qualquer app) e opção de **salvar** no celular.
 
-> 📄 O layout do PDF seguirá o modelo de design que será enviado depois (arquivo `docs/DESIGN_PDF.md`).
+> O layout do PDF seguirá o modelo de design que será enviado depois (arquivo `docs/DESIGN_PDF.md`).
 
 ### 3.10 Histórico
 

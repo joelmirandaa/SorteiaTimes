@@ -1,8 +1,8 @@
-# ⚽ SorteiaTime
+# SorteiaTime
 
 Aplicativo para organizar a pelada: **cole a lista do WhatsApp, sorteie os times e controle o jogo** — cronômetro, gols, cartões, pagamentos e relatório final em PDF.
 
-> 🚧 Em desenvolvimento. Veja o documento completo do projeto em [docs/PROJETO.md](docs/PROJETO.md).
+> Em desenvolvimento. Veja o documento completo do projeto em [docs/PROJETO.md](docs/PROJETO.md).
 
 ## Como funciona
 
@@ -11,7 +11,7 @@ Aplicativo para organizar a pelada: **cole a lista do WhatsApp, sorteie os times
 3. **Marque os craques ⭐** e sorteie de novo — eles ficam em times diferentes (adeus, panela).
 4. **Escolha a cor de cada time** (Amarelo, Azul, Vermelho…).
 5. **Cronômetro** com tempo configurável, apito/vibração no fim, pausar e reiniciar.
-6. **Tudo direto na lista de jogadores:** ⚽ gols, 🟨🟥 cartões, 💰 pagamento (Pix ou Dinheiro), presença.
+6. **Tudo direto na lista de jogadores:** gols, cartões (amarelo/vermelho), pagamento (Pix ou Dinheiro), presença.
 7. **Finalize e exporte o relatório em PDF:** quem jogou, gols, cartões, quem pagou e destaques (artilheiro, time que mais venceu, mais cartões) — pronto para mandar no WhatsApp.
 
 ## Stack

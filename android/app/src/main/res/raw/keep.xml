@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- O som do apito é usado pelo nome na notificação; não remover no build. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/apito" />

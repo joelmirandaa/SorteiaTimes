@@ -109,7 +109,7 @@ Tocando no nome, abre um painel rápido (bottom sheet) com botões grandes:
 - **🟨 Cartão amarelo** / **🟥 Cartão vermelho** (com desfazer)
 - **💰 Pagamento:** Não pago → Pago, escolhendo **Pix** ou **Dinheiro**
 - **⭐ Craque** (liga/desliga)
-- **Ausente** (marcar que não foi)
+- **Faltou** (marcar que o jogador não foi — ver 3.9)
 
 Toques curtos direto nos ícones da linha também funcionam (ex.: tocar no ⚽ soma um gol).
 
@@ -125,12 +125,40 @@ Toques curtos direto nos ícones da linha também funcionam (ex.: tocar no ⚽ s
 - Forma de pagamento: **Pix** ou **Dinheiro**.
 - Resumo: quantos pagaram, quantos faltam, total em Pix e em dinheiro (valor por pessoa configurável).
 
-### 3.9 Finalizar pelada e exportar relatório (PDF)
+### 3.9 Presença e faltas
+
+Cada jogador da lista tem um status de presença:
+
+| Status           | Como fica assim                                                         |
+|------------------|-------------------------------------------------------------------------|
+| **Presente**     | Automático: assim que o jogador tem **gol**, **cartão** ou **pagamento** registrado. Também pode ser marcado na mão. |
+| **Faltou**       | Marcado na mão pelo botão **Faltou**, ou confirmado no fechamento da pelada (ver abaixo). |
+| **Sem marcação** | Estado inicial de todo mundo. O app **não** preenche a lista inteira sozinho. |
+
+**Marcar só quem faltou**
+
+- Na lista de jogadores existe o botão **Faltou** em cada nome (no painel rápido e com um toque longo na linha).
+- Também há o modo **"Marcar faltas"**: a lista vira uma seleção e você toca só nos nomes de quem não foi. Quem não for tocado continua como está.
+- Quem está marcado como **Faltou** fica fora do sorteio e aparece riscado/esmaecido na lista.
+- Dá para desfazer a falta a qualquer momento (voltar para "Sem marcação" ou "Presente").
+- Se um jogador marcado como **Faltou** receber gol, cartão ou pagamento, o app pergunta se ele deve virar **Presente**.
+
+**Fechamento automático (ao finalizar a pelada)**
+
+Ao tocar em **Finalizar**, o app resolve quem ficou "Sem marcação":
+
+- Tem gol, cartão ou pagamento → **Presente**.
+- Não fez nada e não pagou → sugerido como **Faltou**.
+
+Antes de salvar, mostra a lista dessas sugestões de falta para conferir: você desmarca quem na verdade foi (ex.: jogou, não fez gol e vai pagar depois) e confirma. Só então as faltas entram no relatório e na planilha.
+
+### 3.10 Finalizar pelada e exportar relatório (PDF e planilha)
 
 Botão **Finalizar** → **Exportar relatório**. O PDF traz:
 
 - **Data** e nome da pelada.
-- **Lista de jogadores:** time, gols, cartões, presença (quem não foi) e pagamento (Pix/Dinheiro/**Não pagou**).
+- **Lista de jogadores:** time, gols, cartões, presença (**Presente**/**Faltou**) e pagamento (Pix/Dinheiro/**Não pagou**).
+- **Faltas do dia:** lista separada com quem faltou.
 - **Destaques do dia:**
   - Time com mais vitórias / mais gols
   - Artilheiro (jogador com mais gols)
@@ -140,7 +168,21 @@ Botão **Finalizar** → **Exportar relatório**. O PDF traz:
 
 > O layout do PDF seguirá o modelo de design que será enviado depois (arquivo `docs/DESIGN_PDF.md`).
 
-### 3.10 Histórico
+**Exportar planilha (Excel/XLSX)**
+
+Além do PDF, botão **Exportar planilha**, para controle de presença e pagamento ao longo das semanas. Uma linha por jogador:
+
+| Data       | Jogador | Time    | Presença | Gols | Amarelos | Vermelhos | Pago | Forma    |
+|------------|---------|---------|----------|------|----------|-----------|------|----------|
+| 11/12/2026 | Joel    | Amarelo | Presente | 2    | 1        | 0         | Sim  | Pix      |
+| 11/12/2026 | Felipe  | Azul    | Presente | 0    | 0        | 0         | Sim  | Dinheiro |
+| 11/12/2026 | Mike    | —       | Faltou   | 0    | 0        | 0         | Não  | —        |
+
+- Exporta a pelada atual ou o **histórico de várias peladas** numa planilha só (uma aba por pelada + aba de resumo com total de faltas, gols e pagamentos por jogador).
+- Também sai em **CSV** para abrir no Google Planilhas.
+- Compartilha pelo WhatsApp/Drive igual ao PDF.
+
+### 3.11 Histórico
 
 - As peladas finalizadas ficam salvas no celular para consultar ou exportar de novo.
 
@@ -168,6 +210,7 @@ Primeiro foco: **Android (APK)**. iOS fica pronto no código para quando houver 
 | Banco local (offline)       | Drift (SQLite)                                        |
 | Navegação                   | go_router                                             |
 | Geração de PDF              | `pdf` + `printing`                                    |
+| Planilha (XLSX / CSV)       | `excel` + `csv`                                       |
 | Compartilhar (WhatsApp)     | `share_plus`                                          |
 | Alarme / notificação        | `flutter_local_notifications` + `vibration`           |
 | Som do apito                | `audioplayers`                                        |
@@ -197,7 +240,7 @@ lib/
 │   ├── draw/               # configuração e algoritmo de sorteio
 │   ├── teams/              # times, cores, craques
 │   ├── match/              # cronômetro, placar, partidas
-│   ├── players/            # ações rápidas: gol, cartão, pagamento
+│   ├── players/            # ações rápidas: gol, cartão, pagamento, presença/falta
 │   ├── report/             # geração do PDF e compartilhamento
 │   └── history/            # peladas anteriores
 test/
@@ -214,7 +257,7 @@ docs/
 
 ```
 Pelada        id, nome, data, valorPorPessoa, duracaoPartidaSeg, status (aberta/finalizada)
-Jogador       id, peladaId, nome, ordemNaLista, craque, presente
+Jogador       id, peladaId, nome, ordemNaLista, craque, presenca (semMarcacao/presente/faltou), presencaManual
 Time          id, peladaId, nome, cor
 TimeJogador   timeId, jogadorId, reserva (rodízio)
 Partida       id, peladaId, timeAId, timeBId, golsA, golsB, inicio, fim
@@ -235,8 +278,15 @@ Pagamento     jogadorId, pago, forma (pix/dinheiro), valor
 5. Linhas sem número no início são ignoradas.
 6. Marca nomes duplicados para revisão.
 
+### Presença no fechamento
+1. Para cada jogador com status **Sem marcação**:
+2. Se tem gol, cartão ou pagamento → **Presente**.
+3. Senão → entra na lista de **sugestão de falta**.
+4. Usuário confere a lista, desmarca quem foi e confirma → os restantes viram **Faltou**.
+5. Status marcados na mão (**Presente**/**Faltou**) nunca são alterados automaticamente.
+
 ### Sorteio
-1. Separa craques e demais jogadores (ausentes ficam de fora).
+1. Separa craques e demais jogadores (quem está como **Faltou** fica de fora).
 2. Embaralha os craques e distribui um por time (round-robin).
 3. Embaralha os demais e completa os times até o limite por time.
 4. Quem sobrar → **rodízio** (distribuído como reserva entre os times) ou **time incompleto** (time extra).
@@ -251,9 +301,9 @@ Pagamento     jogadorId, pago, forma (pix/dinheiro), valor
 | 2    | Sorteio (quantidade/tamanho, sobras, rodízio/time incompleto)         |
 | 3    | Craques ⭐ e cores dos times                                           |
 | 4    | Cronômetro com alarme e vibração                                      |
-| 5    | Ações rápidas: gols, cartões, pagamentos (Pix/Dinheiro), presença     |
+| 5    | Ações rápidas: gols, cartões, pagamentos (Pix/Dinheiro), presença e faltas |
 | 6    | Partidas, placar e estatísticas                                       |
-| 7    | Relatório PDF (modelo de design) + compartilhar no WhatsApp           |
+| 7    | Relatório PDF (modelo de design), planilha XLSX/CSV + compartilhar no WhatsApp |
 | 8    | Histórico, polimento visual e geração do APK via GitHub Actions       |
 | 9    | Build iOS (quando houver conta Apple)                                 |
 

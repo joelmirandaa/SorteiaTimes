@@ -11,13 +11,15 @@ Aplicativo para organizar a pelada: **cole a lista do WhatsApp, sorteie os times
 3. **Marque os craques ⭐** e sorteie de novo — eles ficam em times diferentes (adeus, panela).
 4. **Escolha a cor de cada time** (Amarelo, Azul, Vermelho…).
 5. **Cronômetro** com tempo configurável, apito/vibração no fim, pausar e reiniciar.
-6. **Tudo direto na lista de jogadores:** gols, cartões (amarelo/vermelho), pagamento (Pix ou Dinheiro), presença.
-7. **Finalize e exporte o relatório em PDF:** quem jogou, gols, cartões, quem pagou e destaques (artilheiro, time que mais venceu, mais cartões) — pronto para mandar no WhatsApp.
+6. **Tudo direto na lista de jogadores:** gols, cartões (amarelo/vermelho), pagamento (Pix ou Dinheiro) e presença.
+7. **Faltas:** marque só quem faltou. Quem fez gol, levou cartão ou pagou vira presente sozinho; no fim, quem não fez nada e não pagou é sugerido como falta para você confirmar.
+8. **Finalize e exporte o relatório em PDF:** quem jogou, quem faltou, gols, cartões, quem pagou e destaques (artilheiro, time que mais venceu, mais cartões) — pronto para mandar no WhatsApp.
+9. **Exporte a planilha (XLSX/CSV)** com presença, faltas, gols, cartões e pagamentos de cada jogador, inclusive o histórico de várias peladas.
 
 ## Stack
 
 - **Flutter + Dart** (Android e iOS com o mesmo código)
-- Riverpod · Drift (SQLite, 100% offline) · `pdf`/`printing` · `share_plus` · notificações locais
+- Riverpod · Drift (SQLite, 100% offline) · `pdf`/`printing` · `excel` (planilha) · `share_plus` · notificações locais
 - Distribuição inicial via **APK** para Android
 
 ## Estrutura

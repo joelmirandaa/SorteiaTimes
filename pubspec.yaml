@@ -37,6 +37,12 @@ dependencies:
   cupertino_icons: ^1.0.8
   flutter_riverpod: ^3.5.0
   go_router: ^18.2.0
+  flutter_local_notifications: ^23.0.4
+  timezone: ^0.11.2
+  wakelock_plus: ^1.8.2
+  vibration: ^3.3.0
+  audioplayers: ^6.8.1
+  clock: ^1.1.3
 
 dev_dependencies:
   flutter_test:
@@ -63,6 +69,7 @@ flutter:
 
   assets:
     - assets/branding/
+    - assets/sounds/
 
   fonts:
     - family: Inter

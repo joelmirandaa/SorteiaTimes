@@ -32,10 +32,11 @@ docs/       documentação do projeto e modelo do PDF
 
 ## Rodando localmente
 
-> Disponível quando o projeto Flutter for criado (fase 1 do roadmap).
+Requer Flutter (canal stable) e Android SDK.
 
 ```bash
 flutter pub get
+flutter test
 flutter run
 flutter build apk --release
 ```

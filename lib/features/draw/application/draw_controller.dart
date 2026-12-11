@@ -1,25 +1,30 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../import_list/application/roster_controller.dart';
+import '../../players/application/player_stats_controller.dart';
 import '../domain/draw_models.dart';
 import '../domain/team_drawer.dart';
 
-/// Jogadores da lista prontos para o sorteio.
+/// Jogadores da lista prontos para o sorteio. Quem faltou fica de fora.
 final drawPlayersProvider = Provider<List<DrawPlayer>>((ref) {
   final roster = ref.watch(rosterProvider);
+  final absent = ref.watch(absentIdsProvider);
   return [
     for (var i = 0; i < roster.length; i++)
-      DrawPlayer(id: i, name: roster[i].name, isStar: roster[i].isStar),
+      if (!absent.contains(i))
+        DrawPlayer(id: i, name: roster[i].name, isStar: roster[i].isStar),
   ];
 });
 
 /// Configuração do sorteio escolhida na tela.
 class DrawConfigController extends Notifier<DrawConfig> {
   // Lista nova (outra quantidade de jogadores) volta para a sugestão.
+  // Marcar falta não mexe no que foi escolhido: só o resumo muda.
   @override
-  DrawConfig build() => DrawConfig.suggested(
-    ref.watch(drawPlayersProvider.select((players) => players.length)),
-  );
+  DrawConfig build() {
+    ref.watch(rosterProvider.select((players) => players.length));
+    return DrawConfig.suggested(ref.read(drawPlayersProvider).length);
+  }
 
   void setTeamCount(int value) => state = state.copyWith(teamCount: value);
 

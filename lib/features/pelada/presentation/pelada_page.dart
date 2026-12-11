@@ -9,18 +9,19 @@ import '../../../app/theme/app_typography.dart';
 import '../../match/application/match_timer_controller.dart';
 import '../../match/domain/match_timer.dart';
 import '../../match/presentation/match_timer_tab.dart';
+import '../../players/presentation/players_tab.dart';
 import '../../teams/presentation/teams_tab.dart';
 
 /// Tela da pelada com abas (docs/DESIGN.md, seção 6).
 ///
-/// Por enquanto: Times e Jogo. Jogadores e Resumo chegam nas próximas fases.
+/// Por enquanto: Times, Jogo e Jogadores. Resumo chega na próxima fase.
 class PeladaPage extends StatelessWidget {
   const PeladaPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 2,
+      length: 3,
       child: Scaffold(
         appBar: AppBar(
           titleSpacing: 0,
@@ -52,10 +53,13 @@ class PeladaPage extends StatelessWidget {
             tabs: [
               Tab(text: 'Times'),
               Tab(text: 'Jogo'),
+              Tab(text: 'Jogadores'),
             ],
           ),
         ),
-        body: const TabBarView(children: [TeamsTab(), MatchTimerTab()]),
+        body: const TabBarView(
+          children: [TeamsTab(), MatchTimerTab(), PlayersTab()],
+        ),
       ),
     );
   }

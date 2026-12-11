@@ -13,10 +13,7 @@ Nos grupos de pelada a lista de jogadores é montada no WhatsApp, normalmente as
 1. Joel
 2. Felipe
 3- Mike
-4)
-5. 
-6 - Carlos ✅
-```
+
 
 O SorteiaTime recebe esse texto colado, **entende quem está na lista**, descarta o que não é jogador (título, vagas vazias, emojis) e devolve só os nomes, prontos para o sorteio. A partir daí, tudo acontece numa tela só: times, cores, cronômetro, gols, cartões e pagamentos — sem precisar ficar entrando em menus.
 

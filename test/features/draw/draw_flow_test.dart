@@ -54,12 +54,12 @@ void main() {
     await tapText(tester, 'Sortear');
 
     expect(find.text('Times prontos'), findsOneWidget);
-    expect(find.text('TIME 1'), findsOneWidget);
-    await scrollTo(tester, 'TIME 3');
-    expect(find.text('TIME 3'), findsOneWidget);
+    expect(find.text('TIME VERMELHO'), findsOneWidget);
+    await scrollTo(tester, 'TIME AZUL');
+    expect(find.text('TIME AZUL'), findsOneWidget);
     await scrollTo(tester, 'RODÍZIO · 2');
     expect(find.text('RODÍZIO · 2'), findsOneWidget);
-    expect(find.text('TIME 4'), findsNothing);
+    expect(find.text('TIME VERDE'), findsNothing);
   });
 
   testWidgets('time incompleto cria um time extra', (tester) async {
@@ -67,8 +67,8 @@ void main() {
     await tapText(tester, 'Time incompleto');
     await tapText(tester, 'Sortear');
 
-    await scrollTo(tester, 'TIME 4');
-    expect(find.text('TIME 4'), findsOneWidget);
+    await scrollTo(tester, 'TIME VERDE');
+    expect(find.text('TIME VERDE'), findsOneWidget);
     expect(find.text('INCOMPLETO'), findsOneWidget);
     expect(find.text('2 JOGADORES'), findsOneWidget);
   });

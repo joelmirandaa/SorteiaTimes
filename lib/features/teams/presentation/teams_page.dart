@@ -2,18 +2,51 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/team_colors.dart';
 import '../../../core/widgets/dashed_border.dart';
 import '../../draw/application/draw_controller.dart';
 import '../../draw/domain/draw_models.dart';
+import '../../import_list/application/roster_controller.dart';
+import '../application/team_colors_controller.dart';
 import 'team_card.dart';
+import 'team_color_sheet.dart';
 
 /// Times sorteados (docs/DESIGN.md, seção 7, aba Times).
 class TeamsPage extends ConsumerWidget {
   const TeamsPage({super.key});
 
+  Future<void> _pickColor(
+    BuildContext context,
+    WidgetRef ref,
+    DrawResult result,
+    DrawnTeam team,
+  ) async {
+    final colors = ref.read(teamColorsProvider);
+    final usedBy = <TeamColor, String>{
+      for (final other in result.teams)
+        if (other.index != team.index)
+          colors[other.index]: teamName(colors[other.index]),
+    };
+    final picked = await showTeamColorSheet(
+      context,
+      current: colors[team.index],
+      usedBy: usedBy,
+    );
+    if (picked == null) return;
+    ref
+        .read(teamColorsProvider.notifier)
+        .setColor(team.index, picked, teamCount: result.teams.length);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final result = ref.watch(drawResultProvider);
+    final colors = ref.watch(teamColorsProvider);
+    final roster = ref.watch(rosterProvider);
+    final starIds = {
+      for (var i = 0; i < roster.length; i++)
+        if (roster[i].isStar) i,
+    };
     final text = Theme.of(context).textTheme;
 
     return Scaffold(
@@ -24,12 +57,22 @@ class TeamsPage extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
               children: [
                 Text(_subtitle(result), style: text.labelMedium),
+                const SizedBox(height: 12),
+                _StarHint(starCount: starIds.length),
                 const SizedBox(height: 16),
                 for (final team in result.teams) ...[
-                  TeamCard(team: team, color: defaultTeamColor(team.index)),
+                  TeamCard(
+                    team: team,
+                    color: colors[team.index],
+                    starIds: starIds,
+                    onToggleStar: (player) =>
+                        ref.read(rosterProvider.notifier).toggleStar(player.id),
+                    onPickColor: () => _pickColor(context, ref, result, team),
+                  ),
                   const SizedBox(height: 12),
                 ],
-                if (result.rotation.isNotEmpty) _RotationCard(result: result),
+                if (result.rotation.isNotEmpty)
+                  _RotationCard(result: result, colors: colors),
               ],
             ),
       bottomNavigationBar: result == null
@@ -59,11 +102,65 @@ class TeamsPage extends ConsumerWidget {
   }
 }
 
+/// Explica a estrela de craque (docs/PROJETO.md, 3.3).
+class _StarHint extends StatelessWidget {
+  const _StarHint({required this.starCount});
+
+  final int starCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final title = switch (starCount) {
+      0 => 'Marque os craques na estrela',
+      1 => '1 craque marcado',
+      _ => '$starCount craques marcados',
+    };
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: const Border(
+          left: BorderSide(color: AppColors.brandYellow, width: 4),
+        ),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.star_rounded, color: AppColors.brandYellow),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                Text(
+                  'Sorteie de novo e eles ficam em times diferentes. '
+                  'Toque na faixa do time para trocar a cor.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Resumo do rodízio: quem entra em qual time.
 class _RotationCard extends StatelessWidget {
-  const _RotationCard({required this.result});
+  const _RotationCard({required this.result, required this.colors});
 
   final DrawResult result;
+  final List<TeamColor> colors;
 
   @override
   Widget build(BuildContext context) {
@@ -102,9 +199,13 @@ class _RotationCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                      Text(
-                        'entra no ${team.name}',
-                        style: Theme.of(context).textTheme.labelMedium,
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          'entra no ${teamName(colors[team.index])}',
+                          textAlign: TextAlign.end,
+                          style: Theme.of(context).textTheme.labelMedium,
+                        ),
                       ),
                     ],
                   ),

@@ -300,7 +300,7 @@ Pagamento     jogadorId, pago, forma (pix/dinheiro), valor
 | Fase | Entrega                                                               |
 |------|-----------------------------------------------------------------------|
 | 1    | Projeto Flutter, parser da lista com testes, tela de revisão de nomes (concluída) |
-| 2    | Sorteio (quantidade/tamanho, sobras, rodízio/time incompleto)         |
+| 2    | Sorteio (quantidade/tamanho, sobras, rodízio/time incompleto) (concluída) |
 | 3    | Craques ⭐ e cores dos times                                           |
 | 4    | Cronômetro com alarme e vibração                                      |
 | 5    | Ações rápidas: gols, cartões, pagamentos (Pix/Dinheiro), presença e faltas |

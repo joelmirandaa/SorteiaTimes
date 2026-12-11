@@ -99,7 +99,7 @@ class DrawSetupPage extends ConsumerWidget {
             onPressed: summary.canDraw
                 ? () {
                     if (ref.read(drawResultProvider.notifier).draw()) {
-                      context.push(AppRoutes.teams);
+                      context.push(AppRoutes.pelada);
                     }
                   }
                 : null,

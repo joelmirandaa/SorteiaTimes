@@ -11,9 +11,9 @@ import '../application/team_colors_controller.dart';
 import 'team_card.dart';
 import 'team_color_sheet.dart';
 
-/// Times sorteados (docs/DESIGN.md, seção 7, aba Times).
-class TeamsPage extends ConsumerWidget {
-  const TeamsPage({super.key});
+/// Aba Times da pelada: times sorteados (docs/DESIGN.md, seção 7).
+class TeamsTab extends ConsumerWidget {
+  const TeamsTab({super.key});
 
   Future<void> _pickColor(
     BuildContext context,
@@ -49,44 +49,53 @@ class TeamsPage extends ConsumerWidget {
     };
     final text = Theme.of(context).textTheme;
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Times prontos')),
-      body: result == null
-          ? Center(child: Text('Nenhum sorteio ainda', style: text.labelMedium))
-          : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-              children: [
-                Text(_subtitle(result), style: text.labelMedium),
-                const SizedBox(height: 12),
-                _StarHint(starCount: starIds.length),
-                const SizedBox(height: 16),
-                for (final team in result.teams) ...[
-                  TeamCard(
-                    team: team,
-                    color: colors[team.index],
-                    starIds: starIds,
-                    onToggleStar: (player) =>
-                        ref.read(rosterProvider.notifier).toggleStar(player.id),
-                    onPickColor: () => _pickColor(context, ref, result, team),
-                  ),
-                  const SizedBox(height: 12),
-                ],
-                if (result.rotation.isNotEmpty)
-                  _RotationCard(result: result, colors: colors),
-              ],
-            ),
-      bottomNavigationBar: result == null
-          ? null
-          : SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                child: OutlinedButton.icon(
-                  onPressed: () => ref.read(drawResultProvider.notifier).draw(),
-                  icon: const Icon(Icons.shuffle_rounded),
-                  label: const Text('Sortear de novo'),
+    if (result == null) {
+      return Center(
+        child: Text('Nenhum sorteio ainda', style: text.labelMedium),
+      );
+    }
+
+    return Column(
+      children: [
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+            children: [
+              Text(_subtitle(result), style: text.labelMedium),
+              const SizedBox(height: 12),
+              _StarHint(starCount: starIds.length),
+              const SizedBox(height: 16),
+              for (final team in result.teams) ...[
+                TeamCard(
+                  team: team,
+                  color: colors[team.index],
+                  starIds: starIds,
+                  onToggleStar: (player) =>
+                      ref.read(rosterProvider.notifier).toggleStar(player.id),
+                  onPickColor: () => _pickColor(context, ref, result, team),
                 ),
+                const SizedBox(height: 12),
+              ],
+              if (result.rotation.isNotEmpty)
+                _RotationCard(result: result, colors: colors),
+            ],
+          ),
+        ),
+        SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            child: SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () => ref.read(drawResultProvider.notifier).draw(),
+                icon: const Icon(Icons.shuffle_rounded),
+                label: const Text('Sortear de novo'),
               ),
             ),
+          ),
+        ),
+      ],
     );
   }
 

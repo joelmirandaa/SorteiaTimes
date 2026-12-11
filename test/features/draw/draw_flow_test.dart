@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sorteia_time/app/app.dart';
 
+import '../../support/finders.dart';
+
 String list(int count) =>
     [for (var i = 1; i <= count; i++) '$i. Jogador $i'].join('\n');
 
@@ -31,7 +33,7 @@ void main() {
     await tester.scrollUntilVisible(
       find.text(text),
       200,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: verticalList,
     );
   }
 
@@ -53,7 +55,8 @@ void main() {
 
     await tapText(tester, 'Sortear');
 
-    expect(find.text('Times prontos'), findsOneWidget);
+    expect(find.text('Pelada'), findsOneWidget);
+    expect(find.text('Times'), findsOneWidget);
     expect(find.text('TIME VERMELHO'), findsOneWidget);
     await scrollTo(tester, 'TIME AZUL');
     expect(find.text('TIME AZUL'), findsOneWidget);

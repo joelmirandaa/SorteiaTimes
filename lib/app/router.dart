@@ -3,13 +3,13 @@ import 'package:go_router/go_router.dart';
 import '../features/draw/presentation/draw_setup_page.dart';
 import '../features/import_list/presentation/home_page.dart';
 import '../features/import_list/presentation/review_page.dart';
-import '../features/teams/presentation/teams_page.dart';
+import '../features/pelada/presentation/pelada_page.dart';
 
 abstract final class AppRoutes {
   static const home = '/';
   static const review = '/revisar';
   static const drawSetup = '/sorteio';
-  static const teams = '/times';
+  static const pelada = '/pelada';
 }
 
 /// Cria o router do app. Uma instância por [SorteiaTimeApp].
@@ -22,6 +22,6 @@ GoRouter createRouter() => GoRouter(
       path: AppRoutes.drawSetup,
       builder: (_, _) => const DrawSetupPage(),
     ),
-    GoRoute(path: AppRoutes.teams, builder: (_, _) => const TeamsPage()),
+    GoRoute(path: AppRoutes.pelada, builder: (_, _) => const PeladaPage()),
   ],
 );

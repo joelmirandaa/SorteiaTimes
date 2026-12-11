@@ -5,6 +5,8 @@ import 'package:sorteia_time/app/app.dart';
 import 'package:sorteia_time/features/draw/application/draw_controller.dart';
 import 'package:sorteia_time/features/import_list/application/roster_controller.dart';
 
+import '../../support/finders.dart';
+
 void main() {
   // Tela de celular: 360 x 800 dp.
   setUp(() {
@@ -47,11 +49,7 @@ void main() {
     // hitTestable: só para quando a estrela pode ser tocada de verdade
     // (não basta estar montada atrás da barra de baixo).
     final star = find.byTooltip('Marcar $name como craque').hitTestable();
-    await tester.scrollUntilVisible(
-      star,
-      100,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await tester.scrollUntilVisible(star, 100, scrollable: verticalList);
     await tester.tap(star);
     await tester.pumpAndSettle();
   }
@@ -69,7 +67,7 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('2 craques marcados'),
       -200,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: verticalList,
     );
     expect(find.text('2 craques marcados'), findsOneWidget);
 

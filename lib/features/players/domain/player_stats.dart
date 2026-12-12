@@ -15,7 +15,8 @@ enum Payment {
 
 /// Presença do jogador.
 enum Presence {
-  /// Estado inicial: o app não marca ninguém sozinho.
+  /// Só aparece em peladas antigas do histórico. Hoje todo mundo começa
+  /// Presente e só muda para Faltou na mão.
   unmarked('Sem marcação'),
   present('Presente'),
   absent('Faltou');
@@ -40,7 +41,7 @@ class PlayerStats {
     this.yellowCards = 0,
     this.redCards = 0,
     this.payment = Payment.unpaid,
-    this.mark = Presence.unmarked,
+    this.mark = Presence.present,
   });
 
   static const empty = PlayerStats();
@@ -59,15 +60,10 @@ class PlayerStats {
   bool get hasActivity =>
       goals > 0 || yellowCards > 0 || redCards > 0 || payment.isPaid;
 
-  /// Presença que aparece na lista.
-  ///
-  /// Faltou marcado na mão sempre vale (o app pergunta antes de trocar).
-  /// Quem tem gol, cartão ou pagamento fica Presente sozinho.
-  Presence get presence {
-    if (mark == Presence.absent) return Presence.absent;
-    if (mark == Presence.present || hasActivity) return Presence.present;
-    return Presence.unmarked;
-  }
+  /// Presença que aparece na lista: todo mundo começa Presente e só vira
+  /// Faltou quando marcado na mão.
+  Presence get presence =>
+      mark == Presence.absent ? Presence.absent : Presence.present;
 
   bool get isAbsent => presence == Presence.absent;
 
@@ -104,16 +100,4 @@ class PlayerStats {
 
   @override
   int get hashCode => Object.hash(goals, yellowCards, redCards, payment, mark);
-}
-
-/// Fechamento da pelada (seção 3.9): quem ficou "Sem marcação" e não fez
-/// nada é sugerido como falta, para conferir antes de salvar.
-List<int> suggestAbsences(
-  Iterable<int> playerIds,
-  Map<int, PlayerStats> stats,
-) {
-  return [
-    for (final id in playerIds)
-      if ((stats[id] ?? PlayerStats.empty).presence == Presence.unmarked) id,
-  ];
 }

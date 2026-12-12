@@ -35,7 +35,7 @@ class PlayerStatsController extends Notifier<Map<int, PlayerStats>> {
   /// Faltou ↔ sem marcação. Usado no toque longo e no modo Marcar faltas.
   void toggleAbsent(int id) => setPresence(
     id,
-    of(id).mark == Presence.absent ? Presence.unmarked : Presence.absent,
+    of(id).mark == Presence.absent ? Presence.present : Presence.absent,
   );
 
   /// Volta o jogador para como estava (Desfazer).

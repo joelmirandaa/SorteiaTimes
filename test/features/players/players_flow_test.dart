@@ -9,6 +9,7 @@ import 'package:sorteia_time/features/players/domain/player_stats.dart';
 
 import '../../support/finders.dart';
 import '../match/fake_match_alarm.dart';
+import '../../support/fake_history_repository.dart';
 
 void main() {
   // Tela de celular: 360 x 800 dp.
@@ -36,7 +37,10 @@ void main() {
   Future<ProviderContainer> openPlayers(WidgetTester tester) async {
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [matchAlarmProvider.overrideWithValue(FakeMatchAlarm())],
+        overrides: [
+          matchAlarmProvider.overrideWithValue(FakeMatchAlarm()),
+          fakeHistory(),
+        ],
         child: const SorteiaTimeApp(),
       ),
     );
@@ -99,7 +103,7 @@ void main() {
     await tester.tap(find.text('Desfazer'));
     await tester.pumpAndSettle();
     expect(stats(c, 0).goals, 0);
-    expect(stats(c, 0).presence, Presence.unmarked);
+    expect(stats(c, 0).presence, Presence.present);
   });
 
   testWidgets('segurar o nome marca falta', (tester) async {

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_colors.dart';
+import '../../match/application/match_controller.dart';
 import '../application/player_stats_controller.dart';
 import '../domain/player_stats.dart';
 
@@ -22,10 +23,26 @@ class PlayerActions {
 
   PlayerStatsController get _stats => ref.read(playerStatsProvider.notifier);
 
-  Future<void> goal([int delta = 1]) => _activity(
-    () => _stats.addGoal(id, delta),
-    delta > 0 ? 'Gol do $name!' : 'Gol tirado do $name',
-  );
+  MatchController get _match => ref.read(matchProvider.notifier);
+
+  /// Gol (ou tirar gol). Se o time do jogador está na partida rolando, o
+  /// placar acompanha, inclusive no Desfazer.
+  Future<void> goal([int delta = 1]) {
+    var inScore = false;
+    return _activity(
+      () {
+        _stats.addGoal(id, delta);
+        inScore = delta > 0
+            ? _match.addPlayerGoal(id)
+            : _match.removePlayerGoal(id);
+      },
+      delta > 0 ? 'Gol do $name!' : 'Gol tirado do $name',
+      undoExtra: () {
+        if (!inScore) return;
+        delta > 0 ? _match.removePlayerGoal(id) : _match.addPlayerGoal(id);
+      },
+    );
+  }
 
   Future<void> card(CardType type, [int delta = 1]) => _activity(
     () => _stats.addCard(id, type, delta),
@@ -42,27 +59,34 @@ class PlayerActions {
     _stats.setPresence(id, presence);
     _feedback(before, switch (presence) {
       Presence.absent => '$name faltou',
-      Presence.present => '$name está presente',
-      Presence.unmarked => '$name sem marcação',
+      Presence.present || Presence.unmarked => '$name está presente',
     });
   }
 
   void toggleAbsent() => presence(
-    _stats.of(id).mark == Presence.absent ? Presence.unmarked : Presence.absent,
+    _stats.of(id).mark == Presence.absent ? Presence.present : Presence.absent,
   );
 
-  Future<void> _activity(VoidCallback change, String message) async {
+  Future<void> _activity(
+    VoidCallback change,
+    String message, {
+    VoidCallback? undoExtra,
+  }) async {
     final before = _stats.of(id);
     change();
     final after = _stats.of(id);
-    _feedback(before, message);
+    _feedback(before, message, undoExtra: undoExtra);
     // Quem estava como Faltou e ganhou gol, cartão ou pagamento: pergunta.
     if (after.mark == Presence.absent && after.hasActivity && after != before) {
       await _askPresent();
     }
   }
 
-  void _feedback(PlayerStats before, String message) {
+  void _feedback(
+    PlayerStats before,
+    String message, {
+    VoidCallback? undoExtra,
+  }) {
     HapticFeedback.lightImpact();
     if (!showSnackBar) return;
     final messenger = ScaffoldMessenger.of(context);
@@ -75,7 +99,10 @@ class PlayerActions {
           action: SnackBarAction(
             label: 'Desfazer',
             textColor: AppColors.brandGreen,
-            onPressed: () => _stats.restore(id, before),
+            onPressed: () {
+              _stats.restore(id, before);
+              undoExtra?.call();
+            },
           ),
         ),
       );

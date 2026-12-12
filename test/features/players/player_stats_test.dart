@@ -3,31 +3,11 @@ import 'package:sorteia_time/features/players/domain/player_stats.dart';
 
 void main() {
   group('PlayerStats', () {
-    test('começa sem marcação e sem nada', () {
-      expect(PlayerStats.empty.presence, Presence.unmarked);
+    test('começa presente e sem nada', () {
+      expect(PlayerStats.empty.presence, Presence.present);
+      expect(PlayerStats.empty.isAbsent, isFalse);
       expect(PlayerStats.empty.hasActivity, isFalse);
       expect(PlayerStats.empty.payment, Payment.unpaid);
-    });
-
-    test('gol, cartão ou pagamento deixam presente sozinho', () {
-      expect(PlayerStats.empty.addGoals(1).presence, Presence.present);
-      expect(
-        PlayerStats.empty.addCards(CardType.yellow, 1).presence,
-        Presence.present,
-      );
-      expect(
-        PlayerStats.empty.addCards(CardType.red, 1).presence,
-        Presence.present,
-      );
-      expect(
-        PlayerStats.empty.copyWith(payment: Payment.pix).presence,
-        Presence.present,
-      );
-    });
-
-    test('presente também pode ser marcado na mão', () {
-      final stats = PlayerStats.empty.copyWith(mark: Presence.present);
-      expect(stats.presence, Presence.present);
     });
 
     test('faltou marcado na mão vale mesmo com gol', () {
@@ -38,10 +18,15 @@ void main() {
       expect(stats.isAbsent, isTrue);
     });
 
-    test('tirar a falta volta para o automático', () {
+    test('tirar a falta volta para presente', () {
       final stats = PlayerStats.empty
-          .copyWith(mark: Presence.absent, payment: Payment.cash)
-          .copyWith(mark: Presence.unmarked);
+          .copyWith(mark: Presence.absent)
+          .copyWith(mark: Presence.present);
+      expect(stats.presence, Presence.present);
+    });
+
+    test('marcação antiga "sem marcação" conta como presente', () {
+      final stats = PlayerStats.empty.copyWith(mark: Presence.unmarked);
       expect(stats.presence, Presence.present);
     });
 
@@ -62,20 +47,6 @@ void main() {
           .addCards(CardType.red, 1);
       expect(stats.cards(CardType.yellow), 2);
       expect(stats.cards(CardType.red), 1);
-    });
-  });
-
-  group('suggestAbsences', () {
-    test('sugere falta só para quem ficou sem marcação e sem nada', () {
-      final stats = {
-        0: PlayerStats.empty.addGoals(2), // jogou e fez gol
-        1: PlayerStats.empty.copyWith(payment: Payment.pix), // pagou
-        2: PlayerStats.empty.copyWith(mark: Presence.present), // na mão
-        3: PlayerStats.empty.copyWith(mark: Presence.absent), // já faltou
-        // 4: não fez nada
-        5: PlayerStats.empty, // não fez nada
-      };
-      expect(suggestAbsences([0, 1, 2, 3, 4, 5], stats), [4, 5]);
     });
   });
 }

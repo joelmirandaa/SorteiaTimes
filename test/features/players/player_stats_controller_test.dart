@@ -37,7 +37,7 @@ void main() {
     stats().toggleAbsent(3);
     expect(of(3).presence, Presence.absent);
     stats().toggleAbsent(3);
-    expect(of(3).presence, Presence.unmarked);
+    expect(of(3).presence, Presence.present);
   });
 
   test('desfazer volta como estava', () {

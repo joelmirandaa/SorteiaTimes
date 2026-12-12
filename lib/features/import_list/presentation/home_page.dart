@@ -4,8 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/router.dart';
-import '../../../app/theme/app_colors.dart';
 import '../../../core/widgets/app_footer.dart';
+import '../../history/presentation/history_list.dart';
 import '../application/roster_controller.dart';
 
 /// Tela inicial: colar a lista do WhatsApp (docs/DESIGN.md, seção 7).
@@ -42,7 +42,7 @@ class _HomePageState extends ConsumerState<HomePage> {
         .read(rosterProvider.notifier)
         .loadFromText(_controller.text);
     if (result.isEmpty) {
-      setState(() => _error = 'Não achei nomes numerados nessa lista');
+      setState(() => _error = 'Não achei nomes nessa lista');
       return;
     }
     setState(() => _error = null);
@@ -85,7 +85,7 @@ class _HomePageState extends ConsumerState<HomePage> {
               maxLines: 14,
               keyboardType: TextInputType.multiline,
               decoration: InputDecoration(
-                hintText: '1. Joel\n2. Felipe\n3. Mike\n4.\n5.',
+                hintText: '1. Jogador 1\n2. Jogador 2\n3. Jogador 3\n4. Jogador 4\n5. Jogador 5',
                 errorText: _error,
               ),
               onChanged: (_) {
@@ -106,40 +106,11 @@ class _HomePageState extends ConsumerState<HomePage> {
             const SizedBox(height: 32),
             Text('Peladas anteriores', style: text.titleMedium),
             const SizedBox(height: 12),
-            const _EmptyHistory(),
+            const HistoryList(),
           ],
         ),
       ),
       bottomNavigationBar: const AppFooter(),
-    );
-  }
-}
-
-class _EmptyHistory extends StatelessWidget {
-  const _EmptyHistory();
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            const Icon(
-              Icons.history_rounded,
-              color: AppColors.textDisabled,
-              size: 32,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                'Nenhuma pelada ainda',
-                style: Theme.of(context).textTheme.labelMedium,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

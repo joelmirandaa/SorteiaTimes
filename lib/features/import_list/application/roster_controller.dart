@@ -20,7 +20,8 @@ class RosterController extends Notifier<List<ParsedPlayer>> {
     final clean = ListParser.cleanName(name);
     if (clean.isEmpty || index < 0 || index >= state.length) return;
     final players = [...state];
-    players[index] = players[index].copyWith(name: clean);
+    // Editou: o nome está conferido.
+    players[index] = players[index].copyWith(name: clean, isUnnumbered: false);
     state = ListParser.markDuplicates(players);
   }
 

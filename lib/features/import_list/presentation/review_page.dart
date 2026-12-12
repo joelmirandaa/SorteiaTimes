@@ -50,6 +50,10 @@ class ReviewPage extends ConsumerWidget {
     final roster = ref.read(rosterProvider.notifier);
     final text = Theme.of(context).textTheme;
     final hasDuplicates = players.any((p) => p.isDuplicate);
+    final missing = missingNumbers(players);
+    final allUnnumbered =
+        players.isNotEmpty && players.every((p) => p.isUnnumbered);
+    final someUnnumbered = !allUnnumbered && players.any((p) => p.isUnnumbered);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Revisar lista')),
@@ -65,7 +69,27 @@ class ReviewPage extends ConsumerWidget {
           Text('Toque no nome para corrigir.', style: text.labelMedium),
           if (hasDuplicates) ...[
             const SizedBox(height: 12),
-            const _DuplicateWarning(),
+            const _Warning(
+              'Tem nome repetido na lista. Confere se é a mesma pessoa.',
+            ),
+          ],
+          if (allUnnumbered) ...[
+            const SizedBox(height: 12),
+            const _Warning(
+              'A lista não tinha números: cada linha virou um jogador. '
+              'Remova o que não for nome.',
+            ),
+          ],
+          if (someUnnumbered) ...[
+            const SizedBox(height: 12),
+            const _Warning(
+              'Tem nome sem número na lista (marcado SEM NÚMERO). '
+              'Confere se é mesmo um jogador.',
+            ),
+          ],
+          if (missing.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            _Warning(missingMessage(missing)),
           ],
           const SizedBox(height: 16),
           Card(
@@ -123,8 +147,34 @@ class ReviewPage extends ConsumerWidget {
   }
 }
 
-class _DuplicateWarning extends StatelessWidget {
-  const _DuplicateWarning();
+/// Números entre 1 e o maior da lista que não viraram jogador. Só avisa
+/// quando tem menos jogadores que o maior número (lista começando no 0 ou
+/// com número trocado por outro não tem ninguém faltando).
+List<int> missingNumbers(List<ParsedPlayer> players) {
+  if (players.isEmpty) return const [];
+  final numbers = {for (final p in players) p.number};
+  final last = numbers.reduce((a, b) => a > b ? a : b);
+  if (players.length >= last) return const [];
+  return [
+    for (var n = 1; n <= last; n++)
+      if (!numbers.contains(n)) n,
+  ];
+}
+
+String missingMessage(List<int> missing) {
+  final shown = missing.take(6).join(', ');
+  final more = missing.length > 6 ? ' e mais ${missing.length - 6}' : '';
+  return missing.length == 1
+      ? 'O número $shown ficou sem nome. Se era vaga vazia, tudo certo. '
+            'Se não, adicione o jogador.'
+      : 'Os números $shown$more ficaram sem nome. Se eram vagas vazias, '
+            'tudo certo. Se não, adicione os jogadores.';
+}
+
+class _Warning extends StatelessWidget {
+  const _Warning(this.message);
+
+  final String message;
 
   @override
   Widget build(BuildContext context) {
@@ -142,10 +192,7 @@ class _DuplicateWarning extends StatelessWidget {
           const Icon(Icons.warning_amber_rounded, color: AppColors.brandOrange),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(
-              'Tem nome repetido na lista. Confere se é a mesma pessoa.',
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
+            child: Text(message, style: Theme.of(context).textTheme.bodyMedium),
           ),
         ],
       ),
@@ -194,6 +241,18 @@ class _PlayerRow extends StatelessWidget {
                   ),
                 ),
               ),
+              if (player.isUnnumbered && !player.isDuplicate)
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 8),
+                  child: Text(
+                    'SEM NÚMERO',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.brandOrange,
+                    ),
+                  ),
+                ),
               if (player.isDuplicate)
                 const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 8),

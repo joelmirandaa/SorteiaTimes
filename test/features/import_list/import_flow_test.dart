@@ -3,6 +3,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sorteia_time/app/app.dart';
 
+import '../../support/fake_history_repository.dart';
+
 void main() {
   // Tela de celular: 360 x 800 dp.
   setUp(() {
@@ -19,7 +21,9 @@ void main() {
   });
 
   testWidgets('cola a lista e revisa os nomes', (tester) async {
-    await tester.pumpWidget(const ProviderScope(child: SorteiaTimeApp()));
+    await tester.pumpWidget(
+      ProviderScope(overrides: [fakeHistory()], child: const SorteiaTimeApp()),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Cola a lista da pelada'), findsOneWidget);
@@ -39,7 +43,9 @@ void main() {
   });
 
   testWidgets('avisa quando não encontra nomes', (tester) async {
-    await tester.pumpWidget(const ProviderScope(child: SorteiaTimeApp()));
+    await tester.pumpWidget(
+      ProviderScope(overrides: [fakeHistory()], child: const SorteiaTimeApp()),
+    );
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(EditableText), 'bora jogar hoje?');
@@ -47,6 +53,6 @@ void main() {
     await tester.tap(find.text('Continuar'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Não achei nomes numerados nessa lista'), findsOneWidget);
+    expect(find.text('Não achei nomes nessa lista'), findsOneWidget);
   });
 }

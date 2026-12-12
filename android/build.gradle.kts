@@ -15,6 +15,15 @@ subprojects {
     val newSubprojectBuildDir: Directory = newBuildDir.dir(project.name)
     project.layout.buildDirectory.value(newSubprojectBuildDir)
 }
+// Alguns plugins (ex.: flutter_native_splash) declaram compileSdk antigo, mas
+// as dependências AndroidX deles exigem 34+. Igualamos ao app (37).
+subprojects {
+    afterEvaluate {
+        extensions.findByType<com.android.build.gradle.LibraryExtension>()?.apply {
+            compileSdk = 37
+        }
+    }
+}
 subprojects {
     project.evaluationDependsOn(":app")
 }

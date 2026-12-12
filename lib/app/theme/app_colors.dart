@@ -41,4 +41,10 @@ abstract final class AppColors {
   static const docZebra = Color(0xFFF7F8FA);
   static const docBorder = Color(0xFFDCE3E8);
   static const docEmpty = Color(0xFFB0B8BF);
+
+  /// Faltas nos destaques do PDF (sobre fundo escuro) — DESIGN 7.8.
+  static const docAbsentOnDark = Color(0xFFFF8A8A);
+
+  /// Fundo de "mais faltas" na aba Resumo da planilha — DESIGN 7.9.
+  static const docAbsentTint = Color(0xFFFFE3E3);
 }

@@ -9,19 +9,23 @@ import '../../../app/theme/app_typography.dart';
 import '../../match/application/match_timer_controller.dart';
 import '../../match/domain/match_timer.dart';
 import '../../match/presentation/match_timer_tab.dart';
+import '../application/pelada_controller.dart';
 import '../../players/presentation/players_tab.dart';
+import '../../report/presentation/export_actions.dart';
+import '../../summary/presentation/finalize_flow.dart';
+import '../../summary/presentation/summary_tab.dart';
 import '../../teams/presentation/teams_tab.dart';
 
 /// Tela da pelada com abas (docs/DESIGN.md, seção 6).
 ///
-/// Por enquanto: Times, Jogo e Jogadores. Resumo chega na próxima fase.
+/// Abas: Times · Jogo · Jogadores · Resumo.
 class PeladaPage extends StatelessWidget {
   const PeladaPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 3,
+      length: 4,
       child: Scaffold(
         appBar: AppBar(
           titleSpacing: 0,
@@ -33,12 +37,17 @@ class PeladaPage extends StatelessWidget {
                 semanticLabel: 'SorteiaTime',
               ),
               const SizedBox(width: 8),
-              const Flexible(
-                child: Text('Pelada', overflow: TextOverflow.ellipsis),
+              Flexible(
+                child: Consumer(
+                  builder: (context, ref, _) => Text(
+                    ref.watch(peladaProvider.select((p) => p.name)),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
               ),
             ],
           ),
-          actions: const [_TimerChip(), SizedBox(width: 8)],
+          actions: const [_TimerChip(), _PeladaMenu()],
           bottom: const TabBar(
             indicatorColor: AppColors.brandGreen,
             indicatorWeight: 3,
@@ -47,20 +56,55 @@ class PeladaPage extends StatelessWidget {
             dividerColor: AppColors.border,
             labelStyle: TextStyle(
               fontFamily: AppTypography.body,
-              fontSize: 15,
+              fontSize: 14,
               fontWeight: FontWeight.w700,
             ),
+            labelPadding: EdgeInsets.symmetric(horizontal: 4),
             tabs: [
               Tab(text: 'Times'),
               Tab(text: 'Jogo'),
               Tab(text: 'Jogadores'),
+              Tab(text: 'Resumo'),
             ],
           ),
         ),
         body: const TabBarView(
-          children: [TeamsTab(), MatchTimerTab(), PlayersTab()],
+          children: [TeamsTab(), MatchTimerTab(), PlayersTab(), SummaryTab()],
         ),
       ),
+    );
+  }
+}
+
+/// Menu ⋮: finalizar e exportar sem precisar ir até o Resumo.
+class _PeladaMenu extends ConsumerWidget {
+  const _PeladaMenu();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return PopupMenuButton<String>(
+      tooltip: 'Mais opções',
+      color: AppColors.surfaceRaised,
+      onSelected: (value) async {
+        switch (value) {
+          case 'finalize':
+            final done = await finalizePelada(context, ref);
+            if (done && context.mounted) {
+              DefaultTabController.of(context).animateTo(3);
+            }
+          case 'pdf':
+            await exportPdf(context, ref, ref.read(currentReportProvider));
+          case 'sheet':
+            await exportSpreadsheet(context, ref, [
+              ref.read(currentReportProvider),
+            ]);
+        }
+      },
+      itemBuilder: (context) => const [
+        PopupMenuItem(value: 'finalize', child: Text('Finalizar pelada')),
+        PopupMenuItem(value: 'pdf', child: Text('Exportar PDF')),
+        PopupMenuItem(value: 'sheet', child: Text('Exportar planilha')),
+      ],
     );
   }
 }

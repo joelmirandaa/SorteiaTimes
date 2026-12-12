@@ -8,6 +8,7 @@ import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_typography.dart';
 import '../application/match_timer_controller.dart';
 import '../domain/match_timer.dart';
+import 'scoreboard_card.dart';
 import 'timer_ring.dart';
 
 /// Aba Jogo: cronômetro da partida (docs/DESIGN.md, seção 7; PROJETO 3.5).
@@ -97,11 +98,7 @@ class _MatchTimerTabState extends ConsumerState<MatchTimerTab>
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
       children: [
-        _DurationPicker(
-          minutes: timer.duration.inMinutes,
-          enabled: !running,
-          onChanged: (m) => controller.setDuration(Duration(minutes: m)),
-        ),
+        const ScoreboardCard(),
         const SizedBox(height: 20),
         Center(
           child: AnimatedBuilder(
@@ -178,6 +175,12 @@ class _MatchTimerTabState extends ConsumerState<MatchTimerTab>
               ),
             ),
           ],
+        ),
+        const SizedBox(height: 16),
+        _DurationPicker(
+          minutes: timer.duration.inMinutes,
+          enabled: !running,
+          onChanged: (m) => controller.setDuration(Duration(minutes: m)),
         ),
       ],
     );

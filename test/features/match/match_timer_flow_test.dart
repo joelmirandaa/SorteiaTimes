@@ -5,7 +5,9 @@ import 'package:sorteia_time/app/app.dart';
 import 'package:sorteia_time/features/match/application/match_alarm.dart';
 import 'package:sorteia_time/features/match/presentation/timer_ring.dart';
 
+import '../../support/finders.dart';
 import 'fake_match_alarm.dart';
+import '../../support/fake_history_repository.dart';
 
 void main() {
   // Tela de celular: 360 x 800 dp.
@@ -23,7 +25,12 @@ void main() {
   });
 
   Future<void> tap(WidgetTester tester, Finder finder) async {
+    // O tempo da partida fica no fim da aba: rola até ele aparecer.
+    if (finder.evaluate().isEmpty) {
+      await tester.scrollUntilVisible(finder, 200, scrollable: verticalList);
+    }
     await tester.ensureVisible(finder);
+    await tester.pump();
     await tester.tap(finder);
     await tester.pumpAndSettle();
   }
@@ -41,7 +48,7 @@ void main() {
     final alarm = FakeMatchAlarm();
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [matchAlarmProvider.overrideWithValue(alarm)],
+        overrides: [matchAlarmProvider.overrideWithValue(alarm), fakeHistory()],
         child: const SorteiaTimeApp(),
       ),
     );
@@ -60,6 +67,12 @@ void main() {
   /// Texto dentro do anel do cronômetro (a barra de cima repete o tempo).
   Finder clock(String text) =>
       find.descendant(of: find.byType(TimerRing), matching: find.text(text));
+
+  /// Volta ao topo da aba, onde fica o relógio.
+  Future<void> top(WidgetTester tester) async {
+    tester.state<ScrollableState>(verticalList).position.jumpTo(0);
+    await tester.pump();
+  }
 
   testWidgets('inicia, pausa, continua e reinicia', (tester) async {
     final alarm = await openTimer(tester);
@@ -94,20 +107,15 @@ void main() {
     await openTimer(tester);
 
     await tap(tester, find.text('10 min'));
-    expect(clock('10:00'), findsOneWidget);
-
-    // Espera a rolagem assentar antes de tocar no botão do topo do cartão.
-    await tester.ensureVisible(find.byIcon(Icons.add_rounded));
-    await tester.pumpAndSettle();
     await tap(tester, find.byIcon(Icons.add_rounded));
-    expect(clock('11:00'), findsOneWidget);
     expect(find.text('11 min'), findsOneWidget);
+    await top(tester);
+    expect(clock('11:00'), findsOneWidget);
 
     // Rodando, não dá para trocar.
     await tap(tester, find.text('Iniciar'));
+    await tap(tester, find.text('5 min'));
     expect(find.text('Pause para trocar o tempo.'), findsOneWidget);
-    await tester.tap(find.text('5 min'));
-    await tester.pump();
     expect(find.text('11 min'), findsOneWidget);
   });
 
@@ -118,6 +126,7 @@ void main() {
     await tap(tester, find.text('Iniciar'));
     await tester.pump(const Duration(minutes: 5, seconds: 1));
     await tester.pump(const Duration(milliseconds: 300));
+    await top(tester);
 
     expect(find.text('TEMPO ACABOU!'), findsOneWidget);
     expect(clock('00:00'), findsOneWidget);
@@ -126,8 +135,8 @@ void main() {
     expect(alarm.screenOn, isFalse);
 
     // O anel pisca; sai do estado de fim ao reiniciar.
-    await tester.tap(find.text('Reiniciar'));
-    await tester.pumpAndSettle();
+    await tap(tester, find.text('Reiniciar'));
+    await top(tester);
     expect(clock('07:00'), findsNothing);
     expect(clock('05:00'), findsOneWidget);
   });

@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/router.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_typography.dart';
+import '../../../app/theme/team_colors.dart';
+import '../../teams/application/team_colors_controller.dart';
 import '../application/draw_controller.dart';
 import '../domain/draw_models.dart';
 
@@ -17,6 +19,9 @@ class DrawSetupPage extends ConsumerWidget {
     final config = ref.watch(drawConfigProvider);
     final summary = ref.watch(drawSummaryProvider);
     final controller = ref.read(drawConfigProvider.notifier);
+    final mode = ref.watch(drawModeProvider);
+    final ready = mode == DrawMode.prontos;
+    final canDraw = ready ? ref.watch(canDrawReadyProvider) : summary.canDraw;
     final text = Theme.of(context).textTheme;
 
     return Scaffold(
@@ -31,64 +36,73 @@ class DrawSetupPage extends ConsumerWidget {
             style: text.labelMedium,
           ),
           const SizedBox(height: 16),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Column(
-                children: [
-                  _CounterRow(
-                    label: 'Quantidade de times',
-                    value: config.teamCount,
-                    min: DrawConfig.minTeams,
-                    max: DrawConfig.maxTeams,
-                    onChanged: controller.setTeamCount,
-                  ),
-                  const Divider(indent: 16, endIndent: 16),
-                  _CounterRow(
-                    label: 'Jogadores por time',
-                    value: config.playersPerTeam,
-                    min: DrawConfig.minPlayersPerTeam,
-                    max: DrawConfig.maxPlayersPerTeam,
-                    onChanged: controller.setPlayersPerTeam,
-                  ),
-                ],
+          _ModeSwitch(
+            mode: mode,
+            onChanged: ref.read(drawModeProvider.notifier).set,
+          ),
+          const SizedBox(height: 16),
+          if (ready)
+            const _ReadyTeamsSection()
+          else ...[
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Column(
+                  children: [
+                    _CounterRow(
+                      label: 'Quantidade de times',
+                      value: config.teamCount,
+                      min: DrawConfig.minTeams,
+                      max: DrawConfig.maxTeams,
+                      onChanged: controller.setTeamCount,
+                    ),
+                    const Divider(indent: 16, endIndent: 16),
+                    _CounterRow(
+                      label: 'Jogadores por time',
+                      value: config.playersPerTeam,
+                      min: DrawConfig.minPlayersPerTeam,
+                      max: DrawConfig.maxPlayersPerTeam,
+                      onChanged: controller.setPlayersPerTeam,
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 12),
-          _SummaryCard(summary: summary),
-          if (summary.missing > 0) ...[
             const SizedBox(height: 12),
-            _MissingWarning(
-              summary: summary,
-              onUseSuggestion: summary.suggestion == null
-                  ? null
-                  : () => controller.apply(summary.suggestion!),
-            ),
-          ],
-          if (summary.leftover > 0) ...[
-            const SizedBox(height: 24),
-            Text('O que fazer com quem sobra?', style: text.titleMedium),
-            const SizedBox(height: 12),
-            _ModeOption(
-              title: 'Rodízio',
-              description:
-                  'Quem sobra reveza com os times. O app mostra quem entra '
-                  'em qual time.',
-              icon: Icons.sync_rounded,
-              selected: config.leftoverMode == LeftoverMode.rodizio,
-              onTap: () => controller.setLeftoverMode(LeftoverMode.rodizio),
-            ),
-            const SizedBox(height: 12),
-            _ModeOption(
-              title: 'Time incompleto',
-              description:
-                  'Quem sobra forma mais um time, mesmo com menos jogadores.',
-              icon: Icons.group_add_rounded,
-              selected: config.leftoverMode == LeftoverMode.timeIncompleto,
-              onTap: () =>
-                  controller.setLeftoverMode(LeftoverMode.timeIncompleto),
-            ),
+            _SummaryCard(summary: summary),
+            if (summary.missing > 0) ...[
+              const SizedBox(height: 12),
+              _MissingWarning(
+                summary: summary,
+                onUseSuggestion: summary.suggestion == null
+                    ? null
+                    : () => controller.apply(summary.suggestion!),
+              ),
+            ],
+            if (summary.leftover > 0) ...[
+              const SizedBox(height: 24),
+              Text('O que fazer com quem sobra?', style: text.titleMedium),
+              const SizedBox(height: 12),
+              _ModeOption(
+                title: 'Time incompleto',
+                description:
+                    'Quem sobra forma mais um time, mesmo com menos jogadores.',
+                icon: Icons.group_add_rounded,
+                selected: config.leftoverMode == LeftoverMode.timeIncompleto,
+                onTap: () =>
+                    controller.setLeftoverMode(LeftoverMode.timeIncompleto),
+              ),
+              const SizedBox(height: 12),
+              _ModeOption(
+                title: 'Rodízio',
+                description:
+                    'Quem sobra reveza com os times. O app mostra quem entra '
+                    'em qual time.',
+                icon: Icons.sync_rounded,
+                selected: config.leftoverMode == LeftoverMode.rodizio,
+                onTap: () => controller.setLeftoverMode(LeftoverMode.rodizio),
+              ),
+            ],
           ],
         ],
       ),
@@ -96,7 +110,7 @@ class DrawSetupPage extends ConsumerWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
           child: FilledButton.icon(
-            onPressed: summary.canDraw
+            onPressed: canDraw
                 ? () {
                     if (ref.read(drawResultProvider.notifier).draw()) {
                       context.push(AppRoutes.pelada);
@@ -104,7 +118,7 @@ class DrawSetupPage extends ConsumerWidget {
                   }
                 : null,
             icon: const Icon(Icons.shuffle_rounded),
-            label: const Text('Sortear'),
+            label: Text(ready ? 'Sortear quem começa' : 'Sortear'),
           ),
         ),
       ),
@@ -380,6 +394,222 @@ class _ModeOption extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Sortear times (principal) ou Times prontos (secundário).
+class _ModeSwitch extends StatelessWidget {
+  const _ModeSwitch({required this.mode, required this.onChanged});
+
+  final DrawMode mode;
+  final ValueChanged<DrawMode> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return SegmentedButton<DrawMode>(
+      segments: const [
+        ButtonSegment(
+          value: DrawMode.sortear,
+          icon: Icon(Icons.shuffle_rounded),
+          label: Text('Sortear times'),
+        ),
+        ButtonSegment(
+          value: DrawMode.prontos,
+          icon: Icon(Icons.groups_rounded),
+          label: Text('Times prontos'),
+        ),
+      ],
+      selected: {mode},
+      showSelectedIcon: false,
+      onSelectionChanged: (selected) => onChanged(selected.first),
+      style: SegmentedButton.styleFrom(
+        minimumSize: const Size.fromHeight(48),
+        backgroundColor: AppColors.surface,
+        foregroundColor: AppColors.textSecondary,
+        selectedBackgroundColor: AppColors.brandGreen,
+        selectedForegroundColor: AppColors.onBrandGreen,
+        side: const BorderSide(color: AppColors.border),
+        textStyle: const TextStyle(fontWeight: FontWeight.w700),
+      ),
+    );
+  }
+}
+
+/// Times prontos: confere os times da lista, quantos jogam por time e o app
+/// sorteia quem começa (o resto entra depois, na ordem sorteada).
+class _ReadyTeamsSection extends ConsumerWidget {
+  const _ReadyTeamsSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ready = ref.watch(readyTeamsProvider);
+    final teams = ref.watch(readyTeamPlayersProvider);
+    final perTeam = ref.watch(drawConfigProvider).playersPerTeam;
+    final groups = ref.watch(listGroupCountProvider);
+    final colors = ref.watch(teamColorsProvider);
+    final readyController = ref.read(readyTeamsProvider.notifier);
+    final text = Theme.of(context).textTheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          groups >= DrawConfig.minTeams
+              ? 'A lista veio com $groups times. O app sorteia quem começa '
+                    'jogando em cada um; quem sobra entra depois.'
+              : 'Monte os times: toque num jogador para passar para o outro '
+                    'time. O app sorteia quem começa jogando em cada um.',
+          style: text.bodyMedium?.copyWith(color: AppColors.textSecondary),
+        ),
+        const SizedBox(height: 12),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Column(
+              children: [
+                _CounterRow(
+                  label: 'Quantidade de times',
+                  value: ready.teamCount,
+                  min: DrawConfig.minTeams,
+                  max: DrawConfig.maxTeams,
+                  onChanged: readyController.setTeamCount,
+                ),
+                const Divider(indent: 16, endIndent: 16),
+                _CounterRow(
+                  label: 'Jogadores por time',
+                  value: perTeam,
+                  min: DrawConfig.minPlayersPerTeam,
+                  max: DrawConfig.maxPlayersPerTeam,
+                  onChanged: ref
+                      .read(drawConfigProvider.notifier)
+                      .setPlayersPerTeam,
+                ),
+              ],
+            ),
+          ),
+        ),
+        for (var i = 0; i < teams.length; i++) ...[
+          const SizedBox(height: 12),
+          _ReadyTeamCard(
+            color: colors[i],
+            next: colors[(i + 1) % teams.length],
+            players: teams[i],
+            perTeam: perTeam,
+            onMove: readyController.move,
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _ReadyTeamCard extends StatelessWidget {
+  const _ReadyTeamCard({
+    required this.color,
+    required this.next,
+    required this.players,
+    required this.perTeam,
+    required this.onMove,
+  });
+
+  final TeamColor color;
+  final TeamColor next;
+  final List<DrawPlayer> players;
+  final int perTeam;
+  final ValueChanged<int> onMove;
+
+  String get _status {
+    final count = players.length;
+    if (count == 0) return 'Sem jogadores';
+    final total = count == 1 ? '1 jogador' : '$count jogadores';
+    if (count <= perTeam) return '$total · todos começam';
+    final bench = count - perTeam;
+    return '$total · $perTeam começam, '
+        '${bench == 1 ? '1 entra' : '$bench entram'} depois';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final name = teamName(color);
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            color: color.background,
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name.toUpperCase(),
+                  style: TextStyle(
+                    fontFamily: AppTypography.display,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: color.foreground,
+                  ),
+                ),
+                Text(
+                  _status,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: color.foreground,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          for (var i = 0; i < players.length; i++) ...[
+            if (i > 0) const Divider(height: 1, indent: 16, endIndent: 16),
+            InkWell(
+              onTap: () => onMove(players[i].id),
+              child: Padding(
+                padding: const EdgeInsets.only(left: 16, right: 4),
+                child: SizedBox(
+                  height: 52,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          players[i].name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip:
+                            'Passar ${players[i].name} para o ${teamName(next)}',
+                        onPressed: () => onMove(players[i].id),
+                        icon: const Icon(
+                          Icons.swap_horiz_rounded,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+          if (players.isEmpty)
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(
+                'Toque num jogador de outro time para trazer para cá.',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
+        ],
       ),
     );
   }

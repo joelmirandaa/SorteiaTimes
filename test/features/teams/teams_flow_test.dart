@@ -6,6 +6,7 @@ import 'package:sorteia_time/features/draw/application/draw_controller.dart';
 import 'package:sorteia_time/features/import_list/application/roster_controller.dart';
 
 import '../../support/finders.dart';
+import '../../support/fake_history_repository.dart';
 
 void main() {
   // Tela de celular: 360 x 800 dp.
@@ -30,7 +31,9 @@ void main() {
 
   /// Cola 10 jogadores e sorteia 2 times de 5.
   Future<ProviderContainer> openTeams(WidgetTester tester) async {
-    await tester.pumpWidget(const ProviderScope(child: SorteiaTimeApp()));
+    await tester.pumpWidget(
+      ProviderScope(overrides: [fakeHistory()], child: const SorteiaTimeApp()),
+    );
     await tester.pumpAndSettle();
     await tester.enterText(
       find.byType(EditableText),

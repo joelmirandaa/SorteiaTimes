@@ -15,7 +15,7 @@ class DrawConfig {
   const DrawConfig({
     required this.teamCount,
     required this.playersPerTeam,
-    this.leftoverMode = LeftoverMode.rodizio,
+    this.leftoverMode = LeftoverMode.timeIncompleto,
   });
 
   static const minTeams = 2;
@@ -137,11 +137,29 @@ class DrawnTeam {
   String get name => 'Time ${index + 1}';
 }
 
+/// Como os times são formados.
+enum DrawMode {
+  /// Principal: o app sorteia os times a partir da lista.
+  sortear,
+
+  /// Secundário: os times já vêm prontos; o app só sorteia quem começa
+  /// jogando e a ordem em que os reservas entram.
+  prontos,
+}
+
 /// Resultado do sorteio.
 class DrawResult {
-  const DrawResult({required this.config, required this.teams});
+  const DrawResult({
+    required this.config,
+    required this.teams,
+    this.readyTeams = false,
+  });
 
   final DrawConfig config;
+
+  /// Veio de "Times prontos": os reservas de cada time estão na ordem em
+  /// que entram.
+  final bool readyTeams;
 
   /// Times, incluindo o time incompleto quando houver.
   final List<DrawnTeam> teams;

@@ -71,8 +71,14 @@ void main() {
     });
 
     test('rodízio: quem sobra vira reserva em times diferentes', () {
-      final result = TeamDrawer(Random(2))
-          .draw(players(17), const DrawConfig(teamCount: 3, playersPerTeam: 5));
+      final result = TeamDrawer(Random(2)).draw(
+        players(17),
+        const DrawConfig(
+          teamCount: 3,
+          playersPerTeam: 5,
+          leftoverMode: LeftoverMode.rodizio,
+        ),
+      );
       expect(result.teams, hasLength(3));
       expect(result.teams.every((t) => t.players.length == 5), isTrue);
       expect(result.rotation, hasLength(2));
@@ -81,8 +87,14 @@ void main() {
     });
 
     test('rodízio com mais sobras que times distribui por igual', () {
-      final result = TeamDrawer(Random(3))
-          .draw(players(11), const DrawConfig(teamCount: 2, playersPerTeam: 3));
+      final result = TeamDrawer(Random(3)).draw(
+        players(11),
+        const DrawConfig(
+          teamCount: 2,
+          playersPerTeam: 3,
+          leftoverMode: LeftoverMode.rodizio,
+        ),
+      );
       final sizes = result.teams.map((t) => t.reserves.length).toList()..sort();
       expect(sizes, [2, 3]);
     });

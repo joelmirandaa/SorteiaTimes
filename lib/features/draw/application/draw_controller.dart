@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../import_list/application/roster_controller.dart';
 import '../../players/application/player_stats_controller.dart';
 import '../domain/draw_models.dart';
+import '../domain/ready_teams_drawer.dart';
 import '../domain/team_drawer.dart';
 
 /// Jogadores da lista prontos para o sorteio. Quem faltou fica de fora.
@@ -49,9 +50,112 @@ final drawSummaryProvider = Provider<DrawSummary>((ref) {
   );
 });
 
+/// Sortear times (principal) ou Times prontos (secundário).
+class DrawModeController extends Notifier<DrawMode> {
+  // Lista nova volta para o sorteio normal.
+  @override
+  DrawMode build() {
+    ref.watch(rosterProvider.select((players) => players.length));
+    return DrawMode.sortear;
+  }
+
+  void set(DrawMode mode) => state = mode;
+}
+
+final drawModeProvider = NotifierProvider<DrawModeController, DrawMode>(
+  DrawModeController.new,
+);
+
+/// Times prontos: em que time está cada jogador da lista (pela posição).
+class ReadyTeams {
+  const ReadyTeams({required this.teamCount, required this.teamOf});
+
+  final int teamCount;
+
+  /// Índice do time de cada jogador, na ordem da lista.
+  final List<int> teamOf;
+}
+
+class ReadyTeamsController extends Notifier<ReadyTeams> {
+  // Começa com os blocos da lista colada ("TIME 1", "TIME 2" ou numeração
+  // que volta para o 1). Sem blocos, divide a lista no meio.
+  @override
+  ReadyTeams build() {
+    ref.watch(
+      rosterProvider.select(
+        (players) => players.map((p) => '${p.group}|${p.name}').join('\n'),
+      ),
+    );
+    final roster = ref.read(rosterProvider);
+    final groups = roster.isEmpty
+        ? 0
+        : roster.map((p) => p.group).reduce((a, b) => a > b ? a : b) + 1;
+    if (groups >= DrawConfig.minTeams) {
+      final count = groups.clamp(DrawConfig.minTeams, DrawConfig.maxTeams);
+      return ReadyTeams(
+        teamCount: count,
+        teamOf: [for (final p in roster) p.group.clamp(0, count - 1)],
+      );
+    }
+    final half = (roster.length + 1) ~/ 2;
+    return ReadyTeams(
+      teamCount: DrawConfig.minTeams,
+      teamOf: [for (var i = 0; i < roster.length; i++) i < half ? 0 : 1],
+    );
+  }
+
+  /// Passa o jogador para o próximo time.
+  void move(int id) {
+    if (id < 0 || id >= state.teamOf.length) return;
+    final teamOf = [...state.teamOf];
+    teamOf[id] = (teamOf[id] + 1) % state.teamCount;
+    state = ReadyTeams(teamCount: state.teamCount, teamOf: teamOf);
+  }
+
+  /// Muda a quantidade de times. Quem estava num time que sumiu vai para o
+  /// último.
+  void setTeamCount(int value) {
+    final count = value.clamp(DrawConfig.minTeams, DrawConfig.maxTeams);
+    state = ReadyTeams(
+      teamCount: count,
+      teamOf: [for (final t in state.teamOf) t < count ? t : count - 1],
+    );
+  }
+}
+
+final readyTeamsProvider = NotifierProvider<ReadyTeamsController, ReadyTeams>(
+  ReadyTeamsController.new,
+);
+
+/// Quantos blocos (times) a lista colada tinha.
+final listGroupCountProvider = Provider<int>((ref) {
+  final roster = ref.watch(rosterProvider);
+  if (roster.isEmpty) return 0;
+  return roster.map((p) => p.group).reduce((a, b) => a > b ? a : b) + 1;
+});
+
+/// Jogadores de cada time pronto. Quem faltou fica de fora.
+final readyTeamPlayersProvider = Provider<List<List<DrawPlayer>>>((ref) {
+  final ready = ref.watch(readyTeamsProvider);
+  final teams = List.generate(ready.teamCount, (_) => <DrawPlayer>[]);
+  for (final player in ref.watch(drawPlayersProvider)) {
+    if (player.id < ready.teamOf.length) {
+      teams[ready.teamOf[player.id]].add(player);
+    }
+  }
+  return teams;
+});
+
+/// Dá para sortear com os times prontos: pelo menos 2 times com gente.
+final canDrawReadyProvider = Provider<bool>((ref) {
+  final teams = ref.watch(readyTeamPlayersProvider);
+  return teams.where((t) => t.isNotEmpty).length >= DrawConfig.minTeams;
+});
+
 /// Resultado do último sorteio.
 class DrawResultController extends Notifier<DrawResult?> {
   final TeamDrawer _drawer = TeamDrawer();
+  final ReadyTeamsDrawer _readyDrawer = ReadyTeamsDrawer();
 
   // Mudou a lista (nomes ou quantidade), o sorteio anterior deixa de valer.
   // Marcar craque não apaga o sorteio: vale no próximo "Sortear de novo".
@@ -64,7 +168,16 @@ class DrawResultController extends Notifier<DrawResult?> {
   }
 
   /// Sorteia com a configuração atual. Devolve `false` se faltar gente.
+  /// Em Times prontos, sorteia quem começa em cada time.
   bool draw() {
+    if (ref.read(drawModeProvider) == DrawMode.prontos) {
+      if (!ref.read(canDrawReadyProvider)) return false;
+      state = _readyDrawer.draw(
+        ref.read(readyTeamPlayersProvider),
+        ref.read(drawConfigProvider).playersPerTeam,
+      );
+      return true;
+    }
     final summary = ref.read(drawSummaryProvider);
     if (!summary.canDraw) return false;
     state = _drawer.draw(ref.read(drawPlayersProvider), summary.config);

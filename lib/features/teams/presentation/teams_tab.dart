@@ -63,8 +63,11 @@ class TeamsTab extends ConsumerWidget {
             children: [
               Text(_subtitle(result), style: text.labelMedium),
               const SizedBox(height: 12),
-              _StarHint(starCount: starIds.length),
-              const SizedBox(height: 16),
+              // Times prontos não usam craque: os times já vieram montados.
+              if (!result.readyTeams) ...[
+                _StarHint(starCount: starIds.length),
+                const SizedBox(height: 16),
+              ],
               for (final team in result.teams) ...[
                 TeamCard(
                   team: team,
@@ -90,7 +93,11 @@ class TeamsTab extends ConsumerWidget {
               child: OutlinedButton.icon(
                 onPressed: () => ref.read(drawResultProvider.notifier).draw(),
                 icon: const Icon(Icons.shuffle_rounded),
-                label: const Text('Sortear de novo'),
+                label: Text(
+                  result.readyTeams
+                      ? 'Sortear de novo quem começa'
+                      : 'Sortear de novo',
+                ),
               ),
             ),
           ),
@@ -102,6 +109,7 @@ class TeamsTab extends ConsumerWidget {
   String _subtitle(DrawResult result) {
     final config = result.config;
     final parts = [
+      if (result.readyTeams) 'Times prontos',
       '${result.totalPlayers} jogadores',
       '${config.teamCount} times de ${config.playersPerTeam}',
       if (result.rotation.isNotEmpty) '${result.rotation.length} no rodízio',
@@ -188,12 +196,14 @@ class _RotationCard extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'Quem sobrou reveza com estes times.',
+              result.readyTeams
+                  ? 'Reservas de cada time, na ordem em que entram.'
+                  : 'Quem sobrou reveza com estes times.',
               style: Theme.of(context).textTheme.labelMedium,
             ),
             const SizedBox(height: 8),
             for (final team in result.teams)
-              for (final player in team.reserves)
+              for (final (order, player) in team.reserves.indexed)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 6),
                   child: Row(
@@ -211,7 +221,9 @@ class _RotationCard extends StatelessWidget {
                       const SizedBox(width: 8),
                       Flexible(
                         child: Text(
-                          'entra no ${teamName(colors[team.index])}',
+                          result.readyTeams
+                              ? '${order + 1}º no ${teamName(colors[team.index])}'
+                              : 'entra no ${teamName(colors[team.index])}',
                           textAlign: TextAlign.end,
                           style: Theme.of(context).textTheme.labelMedium,
                         ),
